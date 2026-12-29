@@ -92,6 +92,9 @@ spec:
           volumeMounts:
             - mountPath: {{ .Values.env.HBOX_STORAGE_DATA | default "/data" | quote }}
               name: data
+          {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -99,6 +102,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: {{ printf "%s-data" $fullname | quote }}
+      {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- with .Values.extraVvolumes }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
