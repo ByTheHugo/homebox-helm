@@ -68,6 +68,21 @@ env:
   HBOX_THUMBNAIL_WIDTH: 500	# width for generated thumbnails in pixels
   HBOX_THUMBNAIL_HEIGHT: 500
 
+# Additional environment variables for the HomeBox container.
+# Use this to read sensitive values from existing Secrets.
+extraEnv: []
+# - name: HBOX_AUTH_API_KEY_PEPPER
+#   valueFrom:
+#     secretKeyRef:
+#       name: homebox-secrets
+#       key: api-key-pepper
+
+# Additional sources of environment variables for the HomeBox container.
+# A key in these sources overrides the same key in the env section above.
+extraEnvFrom: []
+# - secretRef:
+#     name: homebox-oidc
+
 # This define the PostgreSQL server configuration that will be deployed using Helm subchart.
 # Set the .enabled key to false to use an external PostgreSQL server.
 # For more information checkout: https://artifacthub.io/packages/helm/bitnami/postgresql

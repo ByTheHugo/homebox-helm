@@ -45,8 +45,13 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "homebox.fullname" . }}
-          {{- if and (eq .Values.env.HBOX_DATABASE_DRIVER "postgres") (not .Values.postgresql.enabled) }}
+            {{- with .Values.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- $useExternalPostgresql := and (eq .Values.env.HBOX_DATABASE_DRIVER "postgres") (not .Values.postgresql.enabled) }}
+          {{- if or $useExternalPostgresql .Values.extraEnv }}
           env:
+            {{- if $useExternalPostgresql }}
             {{- if and .Values.externalPostgresql.auth.username (kindIs "map" .Values.externalPostgresql.auth.username) }}
             - name: HBOX_DATABASE_USERNAME
               valueFrom:
@@ -67,6 +72,10 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.externalPostgresql.auth.database.existingSecret }}
                   key: {{ .Values.externalPostgresql.auth.database.existingSecretKey }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
             {{- end }}
           {{- end }}
           ports:
